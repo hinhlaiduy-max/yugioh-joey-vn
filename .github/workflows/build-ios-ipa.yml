@@ -1,0 +1,145 @@
+name: Build iOS IPA (Joey the Passion VN)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    name: Build Unsigned / Ad-Hoc iOS .ipa
+    runs-on: macos-latest
+
+    steps:
+      - name: 1. Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: 2. Cài đặt Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. Giải nén gói dữ liệu & Đóng gói www/
+        run: |
+          if [ -f "ALL-IN-ONE-UPLOAD.zip" ]; then
+            unzip -qo ALL-IN-ONE-UPLOAD.zip
+          fi
+          if [ -f "assets/cards-pack.zip" ]; then
+            mkdir -p assets/cards
+            unzip -qo assets/cards-pack.zip -d assets/cards
+            echo "Đã bung gói ảnh thẻ bài:" $(ls -1 assets/cards | wc -l) "lá"
+          fi
+          npm install
+          npm run prepare-www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: 4. Cấu hình AppIcon 1024px & Fullscreen Info.plist cho iPhone
+        run: |
+          ICON_SET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_SET"
+          cp resources/icon-1024.png "$ICON_SET/AppIcon-512@2x.png"
+          cat > "$ICON_SET/Contents.json" << 'EOF'
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          EOF
+
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Joey VN'" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'Joey VN'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :UIStatusBarHidden true" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :UIStatusBarHidden bool true" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :UIViewControllerBasedStatusBarAppearance false" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :UIRequiresFullScreen true" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :UIRequiresFullScreen bool true" "$PLIST"
+
+      - name: 5. Biên dịch Xcode (iOS Release - Không cần Apple Developer trả phí)
+        run: |
+          cd ios/App
+          if [ -f "Podfile" ] && [ ! -d "App.xcworkspace" ]; then
+            pod install --repo-update
+          fi
+
+          DERIVED="$RUNNER_TEMP/DerivedData"
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination "generic/platform=iOS" \
+              -derivedDataPath "$DERIVED" \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES \
+              DEVELOPMENT_TEAM="" \
+              build
+          else
+            xcodebuild \
+              -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination "generic/platform=iOS" \
+              -derivedDataPath "$DERIVED" \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES \
+              DEVELOPMENT_TEAM="" \
+              build
+          fi
+
+      - name: 6. Đóng gói file YuGiOh-Joey-VN.ipa (SideStore / AltStore / Sideloadly / TrollStore)
+        run: |
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Không tìm thấy App.app tại $APP_PATH"
+            exit 1
+          fi
+
+          STAGE="$RUNNER_TEMP/ipa_stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP_PATH" "$STAGE/Payload/App.app"
+
+          codesign --force --deep --sign - --timestamp=none "$STAGE/Payload/App.app" || true
+
+          cd "$STAGE"
+          zip -qry "$GITHUB_WORKSPACE/YuGiOh-Joey-VN.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/YuGiOh-Joey-VN.ipa"
+
+      - name: 7. Tải file IPA lên Artifacts của GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuGiOh-Joey-VN-IPA
+          path: YuGiOh-Joey-VN.ipa
+          if-no-files-found: error
+
+      - name: 8. Tự động xuất file .ipa trực tiếp vào mục Releases (Tải thẳng trên Safari iPhone)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest-ipa"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" YuGiOh-Joey-VN.ipa --clobber
+          else
+            gh release create "$TAG" YuGiOh-Joey-VN.ipa \
+              --title "Yu-Gi-Oh! Joey the Passion Việt Hóa (iOS .ipa)" \
+              --notes "Bản cài đặt .ipa dành cho iPhone (cài qua SideStore, AltStore, Sideloadly, TrollStore). Gồm đủ 1.113 lá bài offline + hiệu ứng 3D Duel Links."
+          fi
