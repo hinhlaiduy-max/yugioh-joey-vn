@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Joey VN" />
+  <meta name="theme-color" content="#1e2428" />
+  <title>Yu-Gi-Oh! Power of Chaos: Joey the Passion - Việt Hóa</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- MÀN HÌNH CHÍNH (HOME) -->
+    <section id="screen-home" class="screen active">
+      <div class="home-header">
+        <div class="poc-badge">POWER OF CHAOS • BẢN VIỆT HÓA</div>
+        <h1 class="game-title">YU-GI-OH!<br/><span>JOEY THE PASSION</span></h1>
+        <p class="game-subtitle">Đấu bài thẻ thật Việt hóa • Hỗ trợ PC &amp; iPhone PWA</p>
+      </div>
+
+      <div class="joey-hero-card">
+        <div class="joey-avatar">JW</div>
+        <div class="joey-hero-info">
+          <div class="joey-name">Joey Wheeler (Katsuya Jonouchi)</div>
+          <div class="joey-quote">"Lên sàn đi! Xem bộ bài Việt hóa của cậu có thắng nổi Rồng Đen Mắt Đỏ của ta không!"</div>
+          <div class="player-stats-row">
+            <span id="home-wins">Thắng: 0</span>
+            <span id="home-unlocked">Bài mở khóa: 0/0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-menu">
+        <button id="btn-start-duel" class="btn-primary btn-lg">⚔️ ĐẤU VỚI JOEY NGAY</button>
+        <button id="btn-open-deck" class="btn-secondary">🃏 XÂY DỰNG BỘ BÀI (DECK)</button>
+        <button id="btn-open-library" class="btn-secondary">📖 THƯ VIỆN THẺ BÀI VIỆT HÓA</button>
+        <button id="btn-open-ios-guide" class="btn-ghost">📱 HƯỚNG DẪN CÀI LÊN IPHONE</button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH ĐẤU BÀI (DUEL ARENA - CHUẨN POWER OF CHAOS) -->
+    <section id="screen-duel" class="screen">
+      <div class="poc-layout">
+        <!-- CỘT TRÁI: LP + XEM TRƯỚC LÁ BÀI (HIỆN TRÊN PC/IPAD/NGANG) -->
+        <aside class="poc-left-panel">
+          <div class="poc-lp-block ai-lp-block">
+            <div class="poc-lp-row">
+              <span class="poc-lp-tag">LP</span>
+              <span id="ai-lp-text" class="poc-lp-num">8000</span>
+            </div>
+            <div class="poc-lp-bar"><div id="ai-lp-bar" class="poc-lp-fill ai-fill"></div></div>
+            <div class="poc-player-sub">JOEY WHEELER</div>
+          </div>
+
+          <div class="poc-preview-card" id="poc-side-preview"></div>
+
+          <div class="poc-preview-lore">
+            <div id="poc-side-title" class="lore-title">Chọn lá bài</div>
+            <div id="poc-side-type" class="lore-type">Power of Chaos Việt Hóa</div>
+            <div id="poc-side-desc" class="lore-desc">Chạm hoặc di chuột vào bất kỳ lá bài nào trên sân hoặc trên tay để xem hình ảnh và hiệu ứng tiếng Việt chi tiết.</div>
+          </div>
+
+          <div class="poc-lp-block player-lp-block">
+            <div class="poc-lp-row">
+              <span class="poc-lp-tag">LP</span>
+              <span id="player-lp-text" class="poc-lp-num">8000</span>
+            </div>
+            <div class="poc-lp-bar"><div id="player-lp-bar" class="poc-lp-fill player-fill"></div></div>
+            <div class="poc-player-sub">BẠN</div>
+          </div>
+        </aside>
+
+        <!-- CỘT PHASE DỌC (DP - SP - M1 - BP - M2 - EP) -->
+        <nav class="poc-phase-rail">
+          <button class="rail-phase" data-p="DRAW" title="Draw Phase">DP</button>
+          <button class="rail-phase" data-p="STANDBY" title="Standby Phase">SP</button>
+          <button class="rail-phase active" data-p="MAIN1" title="Main Phase 1">M1</button>
+          <button class="rail-phase" data-p="BATTLE" title="Battle Phase">BP</button>
+          <button class="rail-phase" data-p="MAIN2" title="Main Phase 2">M2</button>
+          <button class="rail-phase" data-p="END" title="End Phase">EP</button>
+          <div class="rail-spacer"></div>
+          <button id="btn-arena-theme" class="rail-tool" title="Đổi Đấu Trường">🏟️</button>
+          <button id="btn-cam3d" class="rail-tool" title="Đổi góc Camera 3D">🎥</button>
+          <button id="btn-mute" class="rail-tool" title="Âm thanh">🔊</button>
+          <button id="btn-log" class="rail-tool" title="Nhật ký">📜</button>
+          <button id="btn-exit-duel" class="rail-tool" title="Thoát">✕</button>
+        </nav>
+
+        <!-- KHU VỰC ĐẤU TRƯỜNG PRO 3D -->
+        <main class="poc-arena" data-arena="kaiba">
+          <div class="arena-backdrop" aria-hidden="true">
+            <div class="arena-spotlight"></div>
+            <div class="arena-cyber-rings"></div>
+          </div>
+
+          <!-- Thanh LP rút gọn cho màn hình dọc iPhone -->
+          <header class="mobile-lp-bar">
+            <div class="m-lp-item">
+              <span class="m-lp-who">JOEY</span>
+              <span id="m-ai-lp" class="m-lp-val">8000</span>
+            </div>
+            <div id="turn-indicator" class="turn-pill">Lượt 1</div>
+            <div class="m-lp-item right">
+              <span class="m-lp-who">BẠN</span>
+              <span id="m-player-lp" class="m-lp-val">8000</span>
+            </div>
+          </header>
+
+          <!-- Tay bài Joey + Thoại -->
+          <div class="ai-top-zone">
+            <div class="ai-hand-row" id="ai-hand-view"></div>
+            <div class="joey-bubble" id="joey-speech">Nào, đấu bài thôi!</div>
+          </div>
+
+          <!-- Bàn đấu Đấu Trường Chuyên Nghiệp -->
+          <div class="chalk-board">
+            <div class="board-trim-frame" aria-hidden="true">
+              <span class="corner-ornament tl"></span>
+              <span class="corner-ornament tr"></span>
+              <span class="corner-ornament bl"></span>
+              <span class="corner-ornament br"></span>
+              <div class="board-side-rail left-rail"></div>
+              <div class="board-side-rail right-rail"></div>
+            </div>
+            <div class="board-millennium-seal" aria-hidden="true">
+              <svg viewBox="0 0 200 200" class="millennium-svg">
+                <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <polygon points="100,16 172,142 28,142" fill="none" stroke="currentColor" stroke-width="2"/>
+                <polygon points="100,184 172,58 28,58" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+                <path d="M62,100 Q100,68 138,100 Q100,132 62,100 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                <circle cx="100" cy="100" r="12" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                <path d="M100,112 L100,136 M84,122 L72,136 M116,122 L128,136" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <!-- Hàng trên: Deck & Mộ Joey + Phép/Bẫy Joey + Extra Joey -->
+            <div class="board-row-grid">
+              <div class="side-pile ai-pile">
+                <div class="deck-stack" title="Bộ bài Joey"><div class="ygo-card-back"></div><span id="ai-deck-count" class="pile-count">35</span></div>
+                <div id="ai-gy-pile" class="manhole-gy" title="Xem Mộ của Joey"><span class="gy-icon">☥</span><span id="ai-gy-count">0</span></div>
+              </div>
+              <div class="zone-5 st-zone ai-zone" id="ai-st-row"></div>
+              <div class="side-pile extra-pile">
+                <div class="extra-stack" title="Extra Deck Joey"><div class="ygo-card-back extra-back"></div><span class="pile-tag">EX</span></div>
+              </div>
+            </div>
+
+            <!-- Hàng Quái thú Joey -->
+            <div class="board-row-grid">
+              <div class="side-spacer"><span class="side-emblem foe-emblem">♦</span></div>
+              <div class="zone-5 mon-zone ai-zone" id="ai-monster-row"></div>
+              <div class="side-spacer"><span class="side-emblem foe-emblem">♦</span></div>
+            </div>
+
+            <!-- Dải điều khiển Phase ở giữa sân -->
+            <div class="mid-phase-strip">
+              <div class="phase-steps" id="phase-steps">
+                <span data-p="MAIN1">Chính 1</span>
+                <span data-p="BATTLE">Chiến Đấu</span>
+                <span data-p="MAIN2">Chính 2</span>
+              </div>
+              <span id="turn-owner-badge" class="owner-badge">Lượt của Bạn</span>
+              <button id="btn-next-phase" class="btn-phase">Sang Chiến Đấu ▶</button>
+            </div>
+
+            <!-- Hàng Quái thú của Bạn -->
+            <div class="board-row-grid">
+              <div class="side-spacer"><span class="side-emblem ally-emblem">❖</span></div>
+              <div class="zone-5 mon-zone ally-zone" id="player-monster-row"></div>
+              <div class="side-spacer"><span class="side-emblem ally-emblem">❖</span></div>
+            </div>
+
+            <!-- Hàng dưới: Extra Bạn + Phép/Bẫy của Bạn + Deck & Mộ Bạn -->
+            <div class="board-row-grid">
+              <div class="side-pile extra-pile">
+                <div id="player-extra-pile" class="extra-stack" title="Extra Deck của Bạn"><div class="ygo-card-back extra-back"></div><span id="player-extra-count" class="pile-tag">EX</span></div>
+              </div>
+              <div class="zone-5 st-zone ally-zone" id="player-st-row"></div>
+              <div class="side-pile player-pile">
+                <div id="player-gy-pile" class="manhole-gy" title="Xem Mộ của Bạn"><span class="gy-icon">☥</span><span id="player-gy-count">0</span></div>
+                <div class="deck-stack" title="Bộ bài của Bạn"><div class="ygo-card-back"></div><span id="player-deck-count" class="pile-count">34</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tay bài của Bạn -->
+          <footer class="player-hand-area">
+            <div id="player-hand-row" class="hand-scroll"></div>
+          </footer>
+        </main>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH XÂY DỰNG BỘ BÀI (DECK BUILDER) -->
+    <section id="screen-deck" class="screen">
+      <header class="sub-header">
+        <button class="btn-back" data-back="home">◀ Về</button>
+        <h2>Bộ Bài (<span id="deck-count">40</span>/60)</h2>
+        <button id="btn-reset-deck" class="btn-sm">Mặc định</button>
+      </header>
+      <div class="deck-tabs">
+        <button class="tab-btn active" data-dtab="current">Đang dùng</button>
+        <button class="tab-btn" data-dtab="pool">Kho bài (1.113)</button>
+      </div>
+      <div class="filter-bar">
+        <input id="deck-search" type="search" placeholder="Tìm tên bài tiếng Việt..." />
+        <select id="deck-type-filter">
+          <option value="all">Tất cả loại</option>
+          <option value="monster">Quái thú</option>
+          <option value="spell">Bài Phép</option>
+          <option value="trap">Bài Bẫy</option>
+        </select>
+      </div>
+      <div id="deck-grid" class="card-grid"></div>
+      <div id="deck-pager" class="poc-pager hidden">
+        <button id="deck-prev" class="pager-btn" title="Trang trước">◀</button>
+        <span id="deck-page-info" class="pager-info">1 / 1</span>
+        <button id="deck-next" class="pager-btn" title="Trang sau">▶</button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH THƯ VIỆN BÀI (CARD LIST CHUẨN POWER OF CHAOS) -->
+    <section id="screen-library" class="screen">
+      <header class="cardlist-header">
+        <div class="cardlist-title">CARD LIST • BỘ SƯU TẬP</div>
+        <div class="cardlist-right">
+          <span id="lib-percent" class="cardlist-percent">0.0%</span>
+          <button class="btn-back cardlist-back" data-back="home">◀ Back</button>
+        </div>
+      </header>
+      <div class="cardlist-body">
+        <aside class="cardlist-left">
+          <div id="lib-preview-card" class="poc-preview-card"></div>
+          <div class="poc-preview-lore">
+            <div id="lib-preview-title" class="lore-title">Chọn lá bài</div>
+            <div id="lib-preview-type" class="lore-type">Power of Chaos Việt Hóa</div>
+            <div id="lib-preview-desc" class="lore-desc">Các lá bài úp là bài chưa mở khóa. Hãy thắng Joey Wheeler để mở khóa thêm bài mới!</div>
+          </div>
+        </aside>
+        <div class="cardlist-right-pane">
+          <div class="filter-bar cardlist-filter">
+            <input id="lib-search" type="search" placeholder="Tìm tên Anh/Việt hoặc hiệu ứng..." />
+            <select id="lib-type-filter">
+              <option value="all">Tất cả</option>
+              <option value="unlocked">Đã mở khóa</option>
+              <option value="locked">Chưa mở khóa</option>
+              <option value="monster">Quái thú</option>
+              <option value="spell">Bài Phép</option>
+              <option value="trap">Bài Bẫy</option>
+              <option value="fusion">Dung hợp</option>
+              <option value="god">Thần Ai Cập</option>
+            </select>
+            <span id="lib-count" class="pill-count">0/1113</span>
+          </div>
+          <div id="library-grid" class="cardlist-grid"></div>
+          <div id="lib-pager" class="poc-pager">
+            <button id="lib-first" class="pager-btn" title="Trang đầu">⏮</button>
+            <button id="lib-prev" class="pager-btn" title="Trang trước">◀</button>
+            <span id="lib-page-info" class="pager-info">1 / 23</span>
+            <button id="lib-next" class="pager-btn" title="Trang sau">▶</button>
+            <button id="lib-last" class="pager-btn" title="Trang cuối">⏭</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH HƯỚNG DẪN CÀI LÊN IPHONE -->
+    <section id="screen-ios" class="screen">
+      <header class="sub-header">
+        <button class="btn-back" data-back="home">◀ Về</button>
+        <h2>Cài Đặt Lên iPhone</h2>
+        <span></span>
+      </header>
+      <div class="guide-body">
+        <div class="guide-card">
+          <h3>📱 Cách cài như App thật trên iPhone (PWA)</h3>
+          <ol>
+            <li>Mở đường dẫn game này bằng trình duyệt <strong>Safari</strong> trên iPhone.</li>
+            <li>Chạm vào biểu tượng <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng Safari.</li>
+            <li>Chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> $\rightarrow$ bấm <strong>Thêm</strong>.</li>
+            <li>Mở icon <strong>Joey VN</strong> trên màn hình chính iPhone để chơi toàn màn hình &amp; Offline!</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h3>⚔️ Luật chơi nhanh Power of Chaos</h3>
+          <ul>
+            <li>Mỗi lượt được <strong>Triệu hồi Thường 1 lần</strong> (5–6★ hiến tế 1 quái; 7★+ hiến tế 2 quái).</li>
+            <li>Lượt đầu tiên của trận đấu <strong>không được tấn công</strong>.</li>
+            <li>Thắng Joey Wheeler để mở khóa các lá bài hiếm mới!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL CHI TIẾT LÁ BÀI & HÀNH ĐỘNG -->
+    <div id="card-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-card-top">
+          <div id="modal-card-preview" class="modal-card-preview"></div>
+          <div class="modal-card-info">
+            <h3 id="modal-card-title"></h3>
+            <div id="modal-card-meta" class="modal-card-meta"></div>
+            <p id="modal-card-desc" class="modal-card-desc"></p>
+          </div>
+        </div>
+        <div id="modal-actions" class="modal-actions"></div>
+        <button id="modal-close" class="btn-ghost btn-close-modal">Đóng</button>
+      </div>
+    </div>
+
+    <!-- MODAL CHỌN MỤC TIÊU / HIẾN TẾ / BỎ BÀI -->
+    <div id="prompt-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <h3 id="prompt-title">Chọn mục tiêu</h3>
+        <p id="prompt-subtitle" class="prompt-sub"></p>
+        <div id="prompt-list" class="prompt-list"></div>
+        <button id="prompt-cancel" class="btn-ghost btn-close-modal">Hủy</button>
+      </div>
+    </div>
+
+    <!-- MODAL NHẬT KÝ TRẬN ĐẤU -->
+    <div id="log-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <h3>Nhật Ký Trận Đấu</h3>
+        <div id="log-list" class="log-list"></div>
+        <button id="log-close" class="btn-ghost btn-close-modal">Đóng</button>
+      </div>
+    </div>
+
+    <!-- MODAL KẾT THÚC TRẬN ĐẤU -->
+    <div id="result-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet result-sheet">
+        <h2 id="result-title">CHIẾN THẮNG!</h2>
+        <p id="result-reason"></p>
+        <div id="result-reward" class="reward-box hidden"></div>
+        <div class="modal-actions">
+          <button id="btn-rematch" class="btn-primary">Đấu Lại</button>
+          <button id="btn-result-home" class="btn-secondary">Về Màn Hình Chính</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/lib/three.min.js"></script>
+  <script src="./js/cards.js"></script>
+  <script src="./js/cards-legend.js"></script>
+  <script src="./js/card-renderer.js"></script>
+  <script src="./js/sound.js"></script>
+  <script src="./js/fx3d.js"></script>
+  <script src="./js/monster-models-3d.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/ai.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

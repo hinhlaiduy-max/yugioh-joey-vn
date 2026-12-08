@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12351d"/>
+      <stop offset="100%" stop-color="#07110a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe066"/>
+      <stop offset="100%" stop-color="#a6720a"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#bg)"/>
+  <rect x="10" y="10" width="172" height="172" rx="34" fill="none" stroke="url(#gold)" stroke-width="4"/>
+  <rect x="52" y="30" width="88" height="132" rx="8" fill="#1b130c" stroke="url(#gold)" stroke-width="4"/>
+  <circle cx="96" cy="86" r="26" fill="#b31b1b" stroke="#ffd24c" stroke-width="3"/>
+  <circle cx="96" cy="86" r="7" fill="#ffe066"/>
+  <text x="96" y="142" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#ffe066">JOEY VN</text>
+</svg>
