@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-ipa:
     name: Build Unsigned / Ad-Hoc iOS .ipa
-    runs-on: macos-latest
+    runs-on: macos-14
 
     steps:
       - name: 1. Checkout mã nguồn
