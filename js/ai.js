@@ -2,6 +2,23 @@
 window.JoeyAI = (() => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  function clearTrapSkips(state) {
+    state.players.player.spellTraps.forEach((st) => {
+      if (st) delete st.skipThisAction;
+    });
+  }
+
+  async function askPlayerTrapChain(state, finderFn, reasonText) {
+    if (typeof window.askPlayerTrap !== 'function') return;
+    for (let guard = 0; guard < 5; guard++) {
+      const cand = finderFn();
+      if (!cand) break;
+      const useIt = await window.askPlayerTrap(cand.card, reasonText);
+      if (useIt) break;
+      cand.st.skipThisAction = true;
+    }
+  }
+
   function getMaxOppAtk(state) {
     let max = 0;
     state.players.player.monsters.forEach((m, i) => {
@@ -132,7 +149,9 @@ window.JoeyAI = (() => {
         if (tributesAvailable >= req) {
           const toTrib = myFieldMonsters.slice(0, req);
           if (hm.card.atk > toTrib[toTrib.length - 1].atk || hm.card.id === 'jinzo' || hm.card.id === 'red_eyes' || hm.card.isGod) {
+            await askPlayerTrapChain(state, () => E.findTriggerableSummonTrap(state, 'ai', hm.card, true), `Joey sắp Triệu hồi "${hm.card.nameVi}" (ATK ${hm.card.atk})!`);
             E.summonMonster(state, 'ai', hm.idx, 'ATK', toTrib.map((x) => x.idx));
+            clearTrapSkips(state);
             summoned = true;
             onUpdate();
             await sleep(550);
@@ -158,7 +177,9 @@ window.JoeyAI = (() => {
           })[0];
 
           if (bestAtk.card.atk >= maxOppAtk && bestAtk.card.atk >= 1200) {
+            await askPlayerTrapChain(state, () => E.findTriggerableSummonTrap(state, 'ai', bestAtk.card, true), `Joey sắp Triệu hồi "${bestAtk.card.nameVi}" (ATK ${bestAtk.card.atk})!`);
             E.summonMonster(state, 'ai', bestAtk.idx, 'ATK', []);
+            clearTrapSkips(state);
           } else {
             E.summonMonster(state, 'ai', bestFlipOrDef.idx, 'DEF', []);
           }
@@ -241,8 +262,10 @@ window.JoeyAI = (() => {
             .filter(Boolean);
 
           if (oppMonsters.length === 0) {
+            await askPlayerTrapChain(state, () => E.findTriggerableAttackTrap(state, 'ai', i), `"${card.nameVi}" (ATK ${myAtk}) của Joey tấn công trực tiếp!`);
             state.joeySpeech = 'Sân trống rồi! Tấn công trực tiếp!';
             E.declareAttack(state, 'ai', i, null);
+            clearTrapSkips(state);
             onUpdate();
             await sleep(550);
           } else {
@@ -251,7 +274,12 @@ window.JoeyAI = (() => {
               .filter((t) => myAtk > t.estPower || (myAtk === t.estPower && card.id === 'rocket_warrior'))
               .sort((a, b) => b.estPower - a.estPower);
             if (beatable.length > 0) {
-              E.declareAttack(state, 'ai', i, beatable[0].idx);
+              const targetSlot = beatable[0].idx;
+              const targetMon = player.monsters[targetSlot];
+              const targetName = targetMon?.faceUp ? E.getCard(targetMon.cardId)?.nameVi : 'quái úp của bạn';
+              await askPlayerTrapChain(state, () => E.findTriggerableAttackTrap(state, 'ai', i), `"${card.nameVi}" (ATK ${myAtk}) của Joey tấn công ${targetName}!`);
+              E.declareAttack(state, 'ai', i, targetSlot);
+              clearTrapSkips(state);
               onUpdate();
               await sleep(550);
             } else {

@@ -1,16 +1,13 @@
-const CACHE_NAME = 'joey-vn-v16';
+const CACHE_NAME = 'joey-vn-v19';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './css/style.css',
-  './js/lib/three.min.js',
   './js/cards.js',
   './js/cards-legend.js',
   './js/card-renderer.js',
   './js/sound.js',
-  './js/fx3d.js',
-  './js/monster-models-3d.js',
   './js/engine.js',
   './js/ai.js',
   './js/app.js',

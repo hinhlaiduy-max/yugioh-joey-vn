@@ -297,7 +297,6 @@ button:active { transform: scale(0.97); }
   justify-content: space-between;
   background: radial-gradient(ellipse at 50% 18%, var(--arena-bg-2) 0%, var(--arena-bg-1) 55%, var(--arena-bg-3) 100%);
   position: relative;
-  perspective: 1050px;
   overflow: hidden;
 }
 
@@ -419,24 +418,19 @@ button:active { transform: scale(0.97); }
   text-overflow: ellipsis;
 }
 
-/* BÀN ĐÁ ĐẤU TRƯỜNG CHẠM KHẮC 3D */
+/* BÀN ĐẤU 2D CHẠM KHẮC CHUYÊN NGHIỆP */
 .chalk-board {
-  --board-tilt: 28deg;
-  --board-scale: 0.95;
   position: relative;
   z-index: 5;
   flex: 1;
   min-height: 0;
-  margin: 2px 14px 6px;
+  margin: 4px 12px 6px;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  padding: 10px 14px 14px;
+  padding: 10px 14px 12px;
   gap: 5px;
-  transform: rotateX(var(--board-tilt)) scale(var(--board-scale));
-  transform-origin: center 63%;
-  transform-style: preserve-3d;
-  transition: transform 0.42s cubic-bezier(0.2, 0.85, 0.25, 1), background 0.35s ease;
+  transition: background 0.35s ease;
   background:
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0%, transparent 62%),
     linear-gradient(180deg, rgba(244, 63, 94, 0.08) 0%, transparent 32%, transparent 68%, rgba(34, 211, 238, 0.09) 100%),
@@ -945,7 +939,7 @@ button:active { transform: scale(0.97); }
   .gy-icon { font-size: 9px; }
   .board-millennium-seal { width: 145px; height: 145px; }
   .zone-5 { gap: 4px; }
-  .chalk-board { margin: 2px 4px 4px; padding: 6px 6px 10px; }
+  .chalk-board { margin: 2px 4px 4px; padding: 6px 6px 8px; }
   .hand-scroll { justify-content: flex-start; }
 }
 
@@ -1168,11 +1162,7 @@ button:active { transform: scale(0.97); }
 
 @media (max-width: 740px) {
   .chalk-board {
-    transform: rotateX(14deg) scale(0.98);
-  }
-  .monster-holo-3d {
-    width: 105%;
-    height: 86%;
+    transform: none;
   }
 }
 
@@ -1347,12 +1337,12 @@ button:active { transform: scale(0.97); }
   .cardlist-filter select { max-width: 130px; font-size: 12px; padding: 7px 6px; }
 }
 
-/* Hiệu ứng rung sân đấu khi có đòn đánh hoặc triệu hồi Thần */
+/* Hiệu ứng rung sân đấu 2D khi có đòn đánh hoặc triệu hồi Thần */
 @keyframes boardShake {
-  0%, 100% { transform: rotateX(var(--board-tilt, 28deg)) scale(var(--board-scale, 0.95)) translate3d(0, 0, 0); }
-  20% { transform: rotateX(var(--board-tilt, 28deg)) scale(var(--board-scale, 0.95)) translate3d(-6px, 4px, 0); }
-  45% { transform: rotateX(var(--board-tilt, 28deg)) scale(var(--board-scale, 0.95)) translate3d(6px, -4px, 0); }
-  70% { transform: rotateX(var(--board-tilt, 28deg)) scale(var(--board-scale, 0.95)) translate3d(-4px, 2px, 0); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 3px, 0); }
+  45% { transform: translate3d(5px, -3px, 0); }
+  70% { transform: translate3d(-3px, 2px, 0); }
 }
 .chalk-board.board-shake {
   animation: boardShake 0.35s ease-out;

@@ -14,7 +14,7 @@ window.CardRenderer = (() => {
 
   function getArtImg(card) {
     const src = `./assets/cards/${card.id}.jpg`;
-    return `<img class="card-art-img" src="${src}" alt="${card.nameVi}" loading="lazy" onerror="this.style.display='none'" />`;
+    return `<img class="card-art-img" src="${src}" alt="${card.nameVi}" decoding="async" />`;
   }
 
   function renderMiniCard(card, opts = {}) {

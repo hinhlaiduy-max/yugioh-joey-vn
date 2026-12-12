@@ -92,6 +92,32 @@ window.DuelEngine = (() => {
     if (state.logs.length > 60) state.logs.pop();
   }
 
+  const EXODIA_PARTS = [
+    'exodia_the_forbidden_one',
+    'left_leg_of_the_forbidden_one',
+    'left_arm_of_the_forbidden_one',
+    'right_leg_of_the_forbidden_one',
+    'right_arm_of_the_forbidden_one'
+  ];
+
+  function checkExodia(state) {
+    if (state.winner) return state.winner;
+    for (const who of ['player', 'ai']) {
+      const handIds = new Set(state.players[who].hand.map((h) => h.cardId));
+      if (EXODIA_PARTS.every((id) => handIds.has(id))) {
+        state.winner = who;
+        state.winReason = `${state.players[who].name} đã tập hợp đủ 5 mảnh Thần Sức Mạnh Exodia trên tay!`;
+        state.joeySpeech = who === 'player'
+          ? 'Không thể nào!! Đủ 5 mảnh Thần Sức Mạnh Exodia rồi sao?!'
+          : 'Haha! Ta đã gọi được Thần Sức Mạnh Exodia!';
+        if (who === 'player') window.SoundFX?.win();
+        else window.SoundFX?.lose();
+        return who;
+      }
+    }
+    return null;
+  }
+
   function checkWinner(state) {
     if (state.winner) return state.winner;
     if (state.players.ai.lp <= 0) {
@@ -133,6 +159,7 @@ window.DuelEngine = (() => {
       window.SoundFX?.draw();
       addLog(state, `${p.name} rút 1 lá bài.`);
     }
+    checkExodia(state);
     return card;
   }
 
@@ -247,6 +274,7 @@ window.DuelEngine = (() => {
       p.hand.push(found);
       p.deck = shuffle(p.deck);
       addLog(state, `${sourceName}: ${p.name} tìm được "${getCard(found.cardId).nameVi}" lên tay!`);
+      checkExodia(state);
     }
   }
 
@@ -287,7 +315,12 @@ window.DuelEngine = (() => {
 
     const hasTrap = (effId, legacyId) =>
       opp.spellTraps.findIndex(
-        (st) => st && !st.faceUp && st.setTurn < state.turnCount && (st.cardId === legacyId || getCard(st.cardId)?.effectId === effId)
+        (st) =>
+          st &&
+          !st.faceUp &&
+          !st.skipThisAction &&
+          st.setTurn < state.turnCount &&
+          (st.cardId === legacyId || getCard(st.cardId)?.effectId === effId)
       );
 
     // Ưu tiên Trap Hole / Bottomless Trap Hole
@@ -1195,7 +1228,9 @@ window.DuelEngine = (() => {
       if (otherIdx < 0) {
         return { ok: false, msg: 'Chiến Binh Báo Đen cần hiến tế 1 quái thú khác trên sân để tấn công!' };
       }
+      const sacCard = p.monsters[otherIdx].isToken ? 'Cừu Thế Mạng' : getCard(p.monsters[otherIdx].cardId).nameVi;
       destroyMonster(state, attackerWho, otherIdx, 'Chi phí Chiến Binh Báo Đen');
+      state.joeySpeech = `⚔️ ${atkCard.nameVi} hiến tế "${sacCard}" để tung đòn tấn công!`;
     }
 
     const oppHasMonsters = opp.monsters.some(Boolean);
@@ -1274,6 +1309,7 @@ window.DuelEngine = (() => {
         if (atkPower > defPower) {
           const diff = atkPower - defPower;
           destroyMonster(state, oppWho, targetSlot, 'Chiến đấu');
+          state.joeySpeech = `⚔️ ${atkCard.nameVi} (ATK ${atkPower}) tiêu diệt ${defCard.nameVi} (ATK ${defPower})!`;
           if (!opp.wabokuActive) {
             addLog(state, `${atkCard.nameVi} tiêu diệt ${defCard.nameVi}, gây ${diff} sát thương!`);
             dealDamage(state, oppWho, diff);
@@ -1282,6 +1318,7 @@ window.DuelEngine = (() => {
           const diff = defPower - atkPower;
           if (!isRocket && !p.wabokuActive) {
             destroyMonster(state, attackerWho, attackerSlot, 'Phản công');
+            state.joeySpeech = `💥 ${atkCard.nameVi} (ATK ${atkPower}) thua ${defCard.nameVi} (ATK ${defPower}) và bị phá hủy!`;
             addLog(state, `${atkCard.nameVi} thua ${defCard.nameVi}, ${p.name} nhận ${diff} sát thương!`);
             dealDamage(state, attackerWho, diff);
           } else {
@@ -1290,6 +1327,7 @@ window.DuelEngine = (() => {
         } else {
           if (!isRocket) destroyMonster(state, attackerWho, attackerSlot, 'Hòa trận');
           destroyMonster(state, oppWho, targetSlot, 'Hòa trận');
+          state.joeySpeech = `💥 ${atkCard.nameVi} và ${defCard.nameVi} cùng ATK ${atkPower} — cả hai cùng bị phá hủy!`;
           addLog(state, `${atkCard.nameVi} và ${defCard.nameVi} cùng bị phá hủy!`);
         }
       } else {
@@ -1323,6 +1361,8 @@ window.DuelEngine = (() => {
         if (defCard.effectId === 'flip_destroy_1') {
           const alive = p.monsters.findIndex(Boolean);
           if (alive >= 0) {
+            const victim = p.monsters[alive].isToken ? 'Cừu Thế Mạng' : getCard(p.monsters[alive].cardId).nameVi;
+            state.joeySpeech = `🐛 Hiệu ứng LẬT của ${defCard.nameVi} phá hủy "${victim}"!`;
             addLog(state, `Hiệu ứng LẬT của ${defCard.nameVi} vẫn kích hoạt trước khi vào Mộ!`);
             destroyMonster(state, attackerWho, alive, defCard.nameVi);
           }
@@ -1351,7 +1391,7 @@ window.DuelEngine = (() => {
     const trapPriority = ['negate_attack', 'mirror_force', 'magic_cylinder', 'draining_shield', 'sakuretsu', 'skull_dice', 'kunai_chain', 'waboku'];
     for (const effKey of trapPriority) {
       const idx = def.spellTraps.findIndex((st) => {
-        if (!st || st.faceUp || st.setTurn >= state.turnCount) return false;
+        if (!st || st.faceUp || st.skipThisAction || st.setTurn >= state.turnCount) return false;
         const c = getCard(st.cardId);
         return c?.effectId === effKey || st.cardId === effKey || (effKey === 'sakuretsu' && st.cardId === 'sakuretsu_armor') || (effKey === 'kunai_chain' && st.cardId === 'kunai_with_chain');
       });
@@ -1393,6 +1433,7 @@ window.DuelEngine = (() => {
         return 'STOPPED';
       }
       if (effKey === 'sakuretsu') {
+        state.joeySpeech = `💥 ${def.name} kích hoạt Bẫy "${tCard.nameVi}" phá hủy ${atkCard?.nameVi || 'quái tấn công'}!`;
         destroyMonster(state, attackerWho, attackerSlot, tCard.nameVi);
         return 'STOPPED';
       }
@@ -1444,6 +1485,25 @@ window.DuelEngine = (() => {
     const p = state.players[cur];
     const oppWho = opponentOf(cur);
     const opp = state.players[oppWho];
+
+    // Giới hạn tối đa 6 lá bài trên tay cuối lượt (Hand Size Limit chuẩn Yu-Gi-Oh!)
+    if (p.hand.length > 6) {
+      if (cur === 'player') {
+        state.pendingAction = {
+          type: 'DISCARD_HAND',
+          count: p.hand.length - 6,
+          sourceName: 'Giới hạn 6 lá cuối lượt',
+          endTurnAfter: true
+        };
+        return;
+      } else {
+        while (p.hand.length > 6) {
+          const [disc] = p.hand.splice(0, 1);
+          p.graveyard.push(disc);
+        }
+        addLog(state, `${p.name} bỏ bớt bài xuống còn 6 lá cuối lượt.`);
+      }
+    }
 
     // Trả lại quái thú bị Change of Heart
     for (let i = 0; i < 5; i++) {
@@ -1498,6 +1558,44 @@ window.DuelEngine = (() => {
     drawCard(state, oppWho);
   }
 
+  function findTriggerableAttackTrap(state, attackerWho, attackerSlot) {
+    if (isTrapNegated(state)) return null;
+    const oppWho = opponentOf(attackerWho);
+    const def = state.players[oppWho];
+    const atkMon = state.players[attackerWho].monsters[attackerSlot];
+    if (!atkMon) return null;
+    const atkCard = atkMon.isToken ? null : getCard(atkMon.cardId);
+    const trapPriority = ['negate_attack', 'mirror_force', 'magic_cylinder', 'draining_shield', 'sakuretsu', 'skull_dice', 'kunai_chain', 'waboku'];
+    for (const effKey of trapPriority) {
+      const idx = def.spellTraps.findIndex((st) => {
+        if (!st || st.faceUp || st.skipThisAction || st.setTurn >= state.turnCount) return false;
+        const c = getCard(st.cardId);
+        return c?.effectId === effKey || st.cardId === effKey || (effKey === 'sakuretsu' && st.cardId === 'sakuretsu_armor') || (effKey === 'kunai_chain' && st.cardId === 'kunai_with_chain');
+      });
+      if (idx < 0) continue;
+      if (atkCard?.isGod && (effKey === 'sakuretsu' || effKey === 'kunai_chain' || effKey === 'mirror_force')) continue;
+      return { slotIdx: idx, st: def.spellTraps[idx], card: getCard(def.spellTraps[idx].cardId) };
+    }
+    return null;
+  }
+
+  function findTriggerableSummonTrap(state, summonerWho, monsterCard, isNormal) {
+    if (isTrapNegated(state) || !monsterCard || monsterCard.isGod) return null;
+    const oppWho = opponentOf(summonerWho);
+    const opp = state.players[oppWho];
+    const atk = monsterCard.atk || 0;
+    const check = (effId, legacyId) =>
+      opp.spellTraps.findIndex(
+        (st) => st && !st.faceUp && !st.skipThisAction && st.setTurn < state.turnCount && (st.cardId === legacyId || getCard(st.cardId)?.effectId === effId)
+      );
+    let idx = -1;
+    if (atk >= 1500) idx = check('bottomless', 'bottomless_trap_hole');
+    if (idx < 0 && isNormal && atk >= 1000) idx = check('trap_hole', 'trap_hole');
+    if (idx < 0) idx = check('torrential', 'torrential_tribute');
+    if (idx < 0) return null;
+    return { slotIdx: idx, st: opp.spellTraps[idx], card: getCard(opp.spellTraps[idx].cardId) };
+  }
+
   return {
     createDuel,
     getCard,
@@ -1515,6 +1613,9 @@ window.DuelEngine = (() => {
     declareAttack,
     nextPhase,
     endTurn,
+    checkExodia,
+    findTriggerableAttackTrap,
+    findTriggerableSummonTrap,
     addLog,
     opponentOf,
     isTrapNegated,

@@ -42,11 +42,10 @@
   const DECK_PAGE_SIZE = 60;
   let deckPage = 1;
 
-  // Chuyển màn hình (tự động tắt GPU 3D khi rời bàn đấu để mát máy trên iPhone)
+  // Chuyển màn hình
   function showScreen(name) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     document.getElementById(`screen-${name}`).classList.add('active');
-    window.DuelFX3D?.setActive(name === 'duel');
     if (name === 'home') updateHomeStats();
     if (name === 'deck') renderDeckBuilder();
     if (name === 'library') renderLibrary();
@@ -96,7 +95,6 @@
     const mAiLabel = document.querySelector('.mobile-lp-bar .m-lp-who');
     if (mAiLabel) mAiLabel.textContent = `JOEY CẤP ${joey.level || 1}`;
     showScreen('duel');
-    window.DuelFX3D?.init(document.querySelector('.poc-arena'));
     renderDuel();
   }
 
@@ -127,7 +125,7 @@
       const picked = ARENA_LIST[arenaIdx];
       const arenaEl = document.querySelector('.poc-arena');
       if (arenaEl) arenaEl.setAttribute('data-arena', picked.key);
-      window.DuelFX3D?.setArenaTheme(picked.key);
+      localStorage.setItem('joey_vn_arena', picked.key);
       if (duelState) {
         duelState.joeySpeech = `🏟️ Đấu trường: ${picked.label}!`;
         document.getElementById('joey-speech').textContent = duelState.joeySpeech;
@@ -187,18 +185,6 @@
     document.getElementById('prompt-cancel').onclick = () => modal.classList.add('hidden');
     modal.classList.remove('hidden');
   });
-
-  const btnCam3D = document.getElementById('btn-cam3d');
-  if (btnCam3D) {
-    btnCam3D.addEventListener('click', () => {
-      if (!window.DuelFX3D) return;
-      const modeName = window.DuelFX3D.cycleCameraMode();
-      if (duelState) {
-        duelState.joeySpeech = `🎥 Đã chuyển góc nhìn bàn đấu: ${modeName}!`;
-        document.getElementById('joey-speech').textContent = duelState.joeySpeech;
-      }
-    });
-  }
 
   document.getElementById('btn-log').addEventListener('click', () => {
     if (!duelState) return;
@@ -280,7 +266,6 @@
     renderMonsterRow('player-monster-row', 'player');
     renderSTRow('player-st-row', 'player');
     renderPlayerHand();
-    window.DuelFX3D?.syncField(s);
 
     // Kiểm tra pendingAction (ví dụ Graceful Charity discard)
     if (s.pendingAction && s.pendingAction.type === 'DISCARD_HAND') {
@@ -315,18 +300,7 @@
         if (m.faceUp) {
           const curAtk = E.getMonsterAtk(duelState, who, i);
           const curDef = E.getMonsterDef(duelState, who, i);
-          const holoClass = `monster-holo-3d holo-attr-${card.attribute || 'DARK'} ${card.level >= 5 ? 'boss-holo' : ''}`;
-          const holoHtml = m.isToken
-            ? ''
-            : `<div class="${holoClass}">
-                <div class="holo-frame">
-                  <img src="./assets/cards/${card.id}.jpg" alt="${card.nameVi}" onerror="this.style.display='none'" />
-                  <div class="holo-scanline"></div>
-                </div>
-                <div class="holo-base"></div>
-              </div>`;
           slotEl.innerHTML = R.renderMiniCard(card, { currentAtk: curAtk, currentDef: curDef }) +
-            holoHtml +
             `<div class="slot-atk-badge">${m.pos === 'ATK' ? 'ATK ' + curAtk : 'DEF ' + curDef}</div>`;
         } else {
           slotEl.innerHTML = R.renderCardBack();
@@ -655,9 +629,10 @@
           attackingFromSlot = slotIdx;
           window.SoundFX?.set();
           const oppHasMonsters = duelState.players.ai.monsters.some(Boolean);
+          const pantherWarn = card.effectId === 'panther_cost' ? ' (⚠️ Sẽ hiến tế 1 quái khác trên sân!)' : '';
           duelState.joeySpeech = oppHasMonsters
-            ? `⚔️ Đã chọn "${card.nameVi}"! Giờ hãy chọn quái thú bên Joey để tấn công!`
-            : `💥 Đã chọn "${card.nameVi}"! Sân Joey trống — chạm vào ô đỏ bên sân Joey để đánh trực tiếp!`;
+            ? `⚔️ Đã chọn "${card.nameVi}"!${pantherWarn} Hãy chọn quái bên Joey để tấn công!`
+            : `💥 Đã chọn "${card.nameVi}"!${pantherWarn} Chạm vào ô đỏ bên sân Joey để đánh trực tiếp!`;
         }
         renderDuel();
         return;
@@ -762,18 +737,6 @@
       actWrap.appendChild(b);
     });
 
-    // Nút mở Phòng Ngắm & Xoay 360° Quái Vật 3D kiểu Duel Links cho mọi lá Quái thú
-    if (isMon && card.id !== 'sheep' && window.MonsterModels3D) {
-      const btn3d = document.createElement('button');
-      btn3d.className = 'btn-secondary';
-      btn3d.textContent = '✨ Ngắm Thẻ 3D Pop-Out Foil (Duel Links)';
-      btn3d.addEventListener('click', () => {
-        closeCardModal();
-        window.MonsterModels3D.openViewer3D(card);
-      });
-      actWrap.appendChild(btn3d);
-    }
-
     document.getElementById('card-modal').classList.remove('hidden');
   }
 
@@ -812,17 +775,21 @@
     });
 
     document.getElementById('prompt-cancel').onclick = () => modal.classList.add('hidden');
+    document.getElementById('prompt-cancel').classList.remove('hidden');
     modal.classList.remove('hidden');
   }
 
   function openDiscardPrompt() {
     const p = duelState.players.player;
-    const count = Math.min(duelState.pendingAction.count, p.hand.length);
+    const pending = duelState.pendingAction;
+    const count = Math.min(pending.count, p.hand.length);
+    const sourceName = pending.sourceName || 'Bỏ bài';
+    const endTurnAfter = !!pending.endTurnAfter;
     duelState.pendingAction = null;
     if (count <= 0) return;
 
     openMultiSelectPrompt(
-      'Từ Thiện Cao Quý',
+      sourceName,
       `Chọn ${count} lá bài trên tay để bỏ xuống Mộ:`,
       p.hand.map((h, i) => ({ value: i, label: E.getCard(h.cardId).nameVi })),
       count,
@@ -832,10 +799,37 @@
           p.graveyard.push(disc);
         });
         E.addLog(duelState, `Bạn đã bỏ ${count} lá xuống Mộ.`);
-        renderDuel();
+        if (endTurnAfter && !duelState.winner) {
+          E.endTurn(duelState);
+          renderDuel();
+          if (duelState.activePlayer === 'ai' && !duelState.winner) {
+            triggerAITurn();
+          }
+        } else {
+          renderDuel();
+        }
       }
     );
+    document.getElementById('prompt-cancel').classList.add('hidden');
   }
+
+  // Hộp thoại hỏi người chơi có kích hoạt Bài Bẫy khi Joey tấn công/triệu hồi không (chuẩn Power of Chaos PC)
+  window.askPlayerTrap = (trapCard, contextMsg) =>
+    new Promise((resolve) => {
+      const done = (choice) => {
+        closeCardModal();
+        document.getElementById('modal-close').classList.remove('hidden');
+        resolve(choice);
+      };
+      openCardDetailModal(
+        { ...trapCard, descVi: `${contextMsg}\n\n${trapCard.descVi}` },
+        [
+          { label: `⚡ Kích Hoạt "${trapCard.nameVi}"!`, cls: 'btn-primary', fn: () => done(true) },
+          { label: 'Để Sau (Không Kích Hoạt)', cls: 'btn-secondary', fn: () => done(false) }
+        ]
+      );
+      document.getElementById('modal-close').classList.add('hidden');
+    });
 
   // ==================== KẾT THÚC TRẬN & MỞ KHÓA BÀI ====================
   function handleDuelEnd() {
