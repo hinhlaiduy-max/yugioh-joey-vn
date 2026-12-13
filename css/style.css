@@ -616,17 +616,20 @@ button:active { transform: scale(0.97); }
 
 .zone-5 {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   max-width: 570px;
   margin: 0 auto;
-  transform-style: preserve-3d;
 }
 
 /* Ô ĐẤU BÀI CHẠM KHẮC (MONSTER ZONE vs SPELL/TRAP ZONE) */
 .field-slot {
+  min-width: 0;
+  width: 100%;
   height: 100%;
   max-height: 92px;
   border: 1.5px solid rgba(148, 163, 184, 0.38);
@@ -640,9 +643,8 @@ button:active { transform: scale(0.97); }
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: visible;
+  overflow: hidden;
   padding: 2px;
-  transform-style: preserve-3d;
 }
 
 /* Khung góc kim loại & khung Phòng Thủ nằm ngang khắc chìm trong Ô Quái Thú */
@@ -804,7 +806,7 @@ button:active { transform: scale(0.97); }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
-.ygo-card { padding: 2px; justify-content: space-between; }
+.ygo-card { padding: 2px; justify-content: space-between; min-width: 0; }
 .ygo-full-card { padding: 6px; gap: 4px; border-width: 4px; border-radius: 6px; }
 
 .frame-normal { background: linear-gradient(160deg, #e5c36c, #b58d38); color: #1f1608; }
@@ -817,6 +819,7 @@ button:active { transform: scale(0.97); }
   display: flex;
   align-items: center;
   gap: 2px;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.24);
   padding: 1px 2px;
   border-radius: 2px;
@@ -824,6 +827,7 @@ button:active { transform: scale(0.97); }
 .ygo-card-name {
   font-size: 7.5px;
   font-weight: 800;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -856,6 +860,9 @@ button:active { transform: scale(0.97); }
 .ygo-stats {
   display: flex;
   justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   font-size: 7px;
   font-weight: 900;
   background: rgba(255, 255, 255, 0.28);
@@ -932,13 +939,21 @@ button:active { transform: scale(0.97); }
   .rail-phase { width: 24px; height: 24px; font-size: 9px; }
   .rail-tool { width: 24px; height: 24px; font-size: 11px; }
   .mobile-lp-bar { display: flex; }
-  .side-pile, .side-spacer { width: 42px; }
-  .deck-stack { width: 32px; height: 44px; }
-  .extra-stack { width: 30px; height: 40px; }
-  .manhole-gy { width: 32px; height: 32px; font-size: 9px; }
+  .side-pile { width: 34px; }
+  .side-spacer { display: none; }
+  .deck-stack { width: 30px; height: 42px; }
+  .extra-stack { width: 28px; height: 38px; }
+  .manhole-gy { width: 30px; height: 30px; font-size: 9px; }
   .gy-icon { font-size: 9px; }
   .board-millennium-seal { width: 145px; height: 145px; }
-  .zone-5 { gap: 4px; }
+  .zone-5 { gap: 3px; }
+  .field-slot .ygo-stats { font-size: 5.5px; }
+  .field-slot.is-def .ygo-card,
+  .field-slot.is-def .ygo-card-back { transform: rotate(90deg) scale(0.66); }
+  .mid-phase-strip { padding: 3px 6px; margin: 0; gap: 4px; }
+  .phase-steps span { font-size: 9px; padding: 2px 5px; }
+  .owner-badge { font-size: 9.5px; white-space: nowrap; }
+  .btn-phase { font-size: 10px; padding: 4px 7px; white-space: nowrap; }
   .chalk-board { margin: 2px 4px 4px; padding: 6px 6px 8px; }
   .hand-scroll { justify-content: flex-start; }
 }
